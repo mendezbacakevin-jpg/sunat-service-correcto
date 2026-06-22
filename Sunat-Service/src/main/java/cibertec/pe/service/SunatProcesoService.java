@@ -48,6 +48,11 @@ public class SunatProcesoService {
 
         // 3. Comprimir y enviar
         File zip = zipGenerator.generarZip(firmado);
+        
+	     // ✅ DEBUG temporal
+	     System.out.println("[DEBUG] Nombre ZIP: " + zip.getName());
+	     System.out.println("[DEBUG] Nombre XML dentro: " + firmado.getName());
+
         return soap.enviar(zip);
     }
 }

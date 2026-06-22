@@ -15,7 +15,7 @@ public class UblGenerator {
     public File generarXML(FacturaDTO factura) throws Exception {
 
         String ruc = "10730357431";
-        String nombreArchivo = ruc + "-01-F001-" + factura.getCod_Factura() + ".xml";
+        String nombreArchivo = ruc + "-01-F001-" + String.format("%08d", factura.getCod_Factura()) + ".xml";
         File archivo = new File(nombreArchivo);
 
         String fechaEmision = factura.getFechaEmision().toString();
@@ -38,16 +38,23 @@ public class UblGenerator {
     </ext:UBLExtensions>
 
     <cbc:UBLVersionID>2.1</cbc:UBLVersionID>
-    <cbc:CustomizationID>1.0</cbc:CustomizationID>
-    <cbc:ID>F001-%d</cbc:ID>
+    <cbc:CustomizationID>2.0</cbc:CustomizationID>
+    <cbc:ID>F001-%08d</cbc:ID>
     <cbc:IssueDate>%s</cbc:IssueDate>
     <cbc:IssueTime>%s</cbc:IssueTime>
-    <cbc:InvoiceTypeCode listID="0101" listAgencyName="PE:SUNAT" listName="Tipo de Comprobante" listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo01">01</cbc:InvoiceTypeCode>
-    <cbc:DocumentCurrencyCode>PEN</cbc:DocumentCurrencyCode>
-    <cbc:LineCountNumeric>1</cbc:LineCountNumeric>
+    <cbc:InvoiceTypeCode
+            listID="0101"
+            listAgencyName="PE:SUNAT"
+            listName="Tipo de Documento"
+            listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo01">01</cbc:InvoiceTypeCode>
+    <cbc:Note languageLocaleID="1000"><![CDATA[SON SOLES]]></cbc:Note>
+    <cbc:DocumentCurrencyCode
+            listID="ISO 4217 Alpha"
+            listName="Currency"
+            listAgencyName="United Nations Economic Commission for Europe">PEN</cbc:DocumentCurrencyCode>
 
     <cac:Signature>
-        <cbc:ID>SignSUNAT</cbc:ID>
+        <cbc:ID>%s</cbc:ID>
         <cac:SignatoryParty>
             <cac:PartyIdentification>
                 <cbc:ID>%s</cbc:ID>
@@ -66,27 +73,34 @@ public class UblGenerator {
     <cac:AccountingSupplierParty>
         <cac:Party>
             <cac:PartyIdentification>
-                <cbc:ID schemeID="6">%s</cbc:ID>
+                <cbc:ID schemeID="6"
+                        schemeName="Documento de Identidad"
+                        schemeAgencyName="PE:SUNAT"
+                        schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">%s</cbc:ID>
             </cac:PartyIdentification>
             <cac:PartyName>
                 <cbc:Name><![CDATA[LLAMA PE S.A.C.]]></cbc:Name>
             </cac:PartyName>
-            <cac:PostalAddress>
-                <cbc:ID>0000</cbc:ID>
-                <cbc:AddressTypeCode>0001</cbc:AddressTypeCode>
-                <cbc:CitySubdivisionName>NINGUNO</cbc:CitySubdivisionName>
-                <cbc:CityName>LIMA</cbc:CityName>
-                <cbc:CountrySubentity>LIMA</cbc:CountrySubentity>
-                <cbc:District>LIMA</cbc:District>
-                <cac:Country>
-                    <cbc:IdentificationCode>PE</cbc:IdentificationCode>
-                </cac:Country>
-            </cac:PostalAddress>
             <cac:PartyLegalEntity>
                 <cbc:RegistrationName><![CDATA[LLAMA PE S.A.C.]]></cbc:RegistrationName>
                 <cac:RegistrationAddress>
-                    <cbc:ID>0000</cbc:ID>
-                    <cbc:AddressTypeCode>0001</cbc:AddressTypeCode>
+                    <cbc:ID schemeName="Ubigeos" schemeAgencyName="PE:INEI">150101</cbc:ID>
+                    <cbc:AddressTypeCode
+                            listName="Establecimientos anexos"
+                            listAgencyName="PE:SUNAT">0000</cbc:AddressTypeCode>
+                    <cbc:CitySubdivisionName>NINGUNO</cbc:CitySubdivisionName>
+                    <cbc:CityName>LIMA</cbc:CityName>
+                    <cbc:CountrySubentity>LIMA</cbc:CountrySubentity>
+                    <cbc:District>LIMA</cbc:District>
+                    <cac:AddressLine>
+                        <cbc:Line><![CDATA[AV. PRINCIPAL 123]]></cbc:Line>
+                    </cac:AddressLine>
+                    <cac:Country>
+                        <cbc:IdentificationCode
+                                listID="ISO 3166-1"
+                                listName="Country"
+                                listAgencyName="United Nations Economic Commission for Europe">PE</cbc:IdentificationCode>
+                    </cac:Country>
                 </cac:RegistrationAddress>
             </cac:PartyLegalEntity>
         </cac:Party>
@@ -95,13 +109,21 @@ public class UblGenerator {
     <cac:AccountingCustomerParty>
         <cac:Party>
             <cac:PartyIdentification>
-                <cbc:ID schemeID="%s">%s</cbc:ID>
+                <cbc:ID schemeID="%s"
+                        schemeName="Documento de Identidad"
+                        schemeAgencyName="PE:SUNAT"
+                        schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">%s</cbc:ID>
             </cac:PartyIdentification>
             <cac:PartyLegalEntity>
                 <cbc:RegistrationName><![CDATA[%s]]></cbc:RegistrationName>
             </cac:PartyLegalEntity>
         </cac:Party>
     </cac:AccountingCustomerParty>
+
+    <cac:PaymentTerms>
+        <cbc:ID>FormaPago</cbc:ID>
+        <cbc:PaymentMeansID>Contado</cbc:PaymentMeansID>
+    </cac:PaymentTerms>
 
     <cac:TaxTotal>
         <cbc:TaxAmount currencyID="PEN">%.2f</cbc:TaxAmount>
@@ -110,7 +132,9 @@ public class UblGenerator {
             <cbc:TaxAmount currencyID="PEN">%.2f</cbc:TaxAmount>
             <cac:TaxCategory>
                 <cac:TaxScheme>
-                    <cbc:ID>1000</cbc:ID>
+                    <cbc:ID schemeName="Codigo de tributos"
+                            schemeAgencyName="PE:SUNAT"
+                            schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo05">1000</cbc:ID>
                     <cbc:Name>IGV</cbc:Name>
                     <cbc:TaxTypeCode>VAT</cbc:TaxTypeCode>
                 </cac:TaxScheme>
@@ -126,12 +150,17 @@ public class UblGenerator {
 
     <cac:InvoiceLine>
         <cbc:ID>1</cbc:ID>
-        <cbc:InvoicedQuantity unitCode="NIU">1</cbc:InvoicedQuantity>
+        <cbc:InvoicedQuantity unitCode="NIU"
+                unitCodeListID="UN/ECE rec 20"
+                unitCodeListAgencyName="United Nations Economic Commission for Europe">1</cbc:InvoicedQuantity>
         <cbc:LineExtensionAmount currencyID="PEN">%.2f</cbc:LineExtensionAmount>
         <cac:PricingReference>
             <cac:AlternativeConditionPrice>
                 <cbc:PriceAmount currencyID="PEN">%.2f</cbc:PriceAmount>
-                <cbc:PriceTypeCode>01</cbc:PriceTypeCode>
+                <cbc:PriceTypeCode
+                        listName="Tipo de Precio"
+                        listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo16"
+                        listAgencyName="PE:SUNAT">01</cbc:PriceTypeCode>
             </cac:AlternativeConditionPrice>
         </cac:PricingReference>
         <cac:TaxTotal>
@@ -140,10 +169,15 @@ public class UblGenerator {
                 <cbc:TaxableAmount currencyID="PEN">%.2f</cbc:TaxableAmount>
                 <cbc:TaxAmount currencyID="PEN">%.2f</cbc:TaxAmount>
                 <cac:TaxCategory>
-                    <cbc:Percent>18.00</cbc:Percent>
-                    <cbc:TaxExemptionReasonCode>10</cbc:TaxExemptionReasonCode>
+                    <cbc:Percent>18</cbc:Percent>
+                    <cbc:TaxExemptionReasonCode
+                            listName="Afectacion del IGV"
+                            listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo07"
+                            listAgencyName="PE:SUNAT">10</cbc:TaxExemptionReasonCode>
                     <cac:TaxScheme>
-                        <cbc:ID>1000</cbc:ID>
+                        <cbc:ID schemeName="Codigo de tributos"
+                                schemeAgencyName="PE:SUNAT"
+                                schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo05">1000</cbc:ID>
                         <cbc:Name>IGV</cbc:Name>
                         <cbc:TaxTypeCode>VAT</cbc:TaxTypeCode>
                     </cac:TaxScheme>
@@ -164,6 +198,7 @@ public class UblGenerator {
                 fechaEmision,
                 horaActual,
                 ruc, ruc,
+                ruc,
                 schemeIdCliente,
                 factura.getClienteDocumento(),
                 factura.getClienteNombre(),

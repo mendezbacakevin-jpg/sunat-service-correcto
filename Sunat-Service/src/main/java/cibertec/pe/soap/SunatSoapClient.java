@@ -23,6 +23,8 @@ public class SunatSoapClient {
     private static final String ENDPOINT_SUNAT = "https://e-beta.sunat.gob.pe/ol-ti-itcpfegem-beta/billService";
     
     public String enviar(File zip) throws Exception {
+    	
+    	System.out.println("[DEBUG] fileName enviado a SUNAT: " + zip.getName());
         
         // 1. Convertir el ZIP local a Base64 real de forma segura
         String base64Enc;
